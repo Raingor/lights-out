@@ -89,6 +89,9 @@ try {
     check(`${label}: 方向键可移动棋盘光标`, focusedIndex === 1);
     await page.keyboard.press('Space');
     check(`${label}: 空格可落子`, Number(await page.locator('#moves-value').textContent()) >= 1);
+    check(`${label}: 落子后焦点留在棋盘格`, await page.evaluate(() => document.activeElement?.classList.contains('cell')));
+    await page.keyboard.press('ArrowDown');
+    check(`${label}: 落子后方向键继续移动`, await page.evaluate(() => document.activeElement?.classList.contains('cell') && Number(document.activeElement.dataset.y) === 1));
     check(`${label}: 无水平溢出（游玩后）`, await noOverflow(page));
 
     await page.screenshot({ path: `${out}/${label}-play.png`, fullPage: true, animations: 'disabled' });

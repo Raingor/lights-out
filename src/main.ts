@@ -41,6 +41,9 @@ function renderStats(): void {
 
 function renderBoard(): void {
   const host = $('#board');
+  const active = document.activeElement as HTMLElement | null;
+  const activeX = active?.classList.contains('cell') ? active.dataset.x : undefined;
+  const activeY = active?.classList.contains('cell') ? active.dataset.y : undefined;
   const size = game.size;
   host.style.setProperty('--cols', String(size));
   host.innerHTML = '';
@@ -56,6 +59,7 @@ function renderBoard(): void {
       host.appendChild(button);
     }
   }
+  if (activeX !== undefined && activeY !== undefined) focusCell(Number(activeX), Number(activeY));
 }
 
 function renderControls(): void {
@@ -146,6 +150,11 @@ function onBoardKeydown(event: KeyboardEvent): void {
     case 'ArrowRight': nx = Math.min(size - 1, x + 1); break;
     case 'ArrowUp': ny = Math.max(0, y - 1); break;
     case 'ArrowDown': ny = Math.min(size - 1, y + 1); break;
+    case ' ':
+    case 'Enter':
+      event.preventDefault();
+      flip(x, y);
+      return;
     default: handled = false;
   }
   if (handled) {
