@@ -7,6 +7,7 @@ import {
 } from './engine';
 import { loadRecords, recordBest, saveRecords, type StoragePort } from './storage';
 import { icon } from './icons';
+import { awardGamePoints, mountPointsPanel } from './points';
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
@@ -17,6 +18,7 @@ let records = loaded.records;
 
 let game = new LightsOutGame(5, 8);
 let busy = false;
+let pointsRunId = crypto.randomUUID();
 
 const announcement = (message: string) => {
   const live = $('#announce');
@@ -91,6 +93,7 @@ function flip(x: number, y: number): void {
   renderControls();
   announcement(`第 ${game.moves} 步，剩余亮灯 ${game.litCount} 盏`);
   if (won) {
+    awardGamePoints('lights-out', pointsRunId);
     const size = game.size;
     records = recordBest(records, size, game.moves);
     saveRecords(storage, records);
@@ -114,6 +117,7 @@ function doUndo(): void {
 function doReset(): void {
   if (busy) return;
   clearWin();
+  pointsRunId = crypto.randomUUID();
   game.reset(8);
   renderBoard();
   renderStats();
@@ -219,6 +223,7 @@ $('#app').innerHTML = `
     <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   </main>
 `;
+mountPointsPanel('lights-out');
 
 $('#board').addEventListener('keydown', onBoardKeydown);
 $('#board').addEventListener('click', (event) => {
